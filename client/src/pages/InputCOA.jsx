@@ -1,34 +1,41 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
+  getCOA,
   getKegiatanCOA,
   addKegiatanCOA,
   deleteKegiatanCOA,
 } from "../api/api";
 
 function InputCOA() {
+  const [masterCOA, setMasterCOA] = useState([]);
   const [bidang, setBidang] = useState("Diakonia");
   const [namaKegiatan, setNamaKegiatan] = useState("Ibadah usia indah");
   const [rutinNonRutin, setRutinNonRutin] = useState("Rutin");
   const [tipeTransaksi, setTipeTransaksi] = useState("Pengeluaran");
 
   const [items, setItems] = useState([
-    { kode_coa: "Exp001", qty: 1, harga_satuan: 1000, frekuensi: 4 },
+    { kode_coa: "", qty: 1, harga_satuan: 0, frekuensi: 1 },
   ]);
 
   const [riwayatList, setRiwayatList] = useState([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    loadRiwayat();
+    loadData();
   }, []);
 
-  async function loadRiwayat() {
+  async function loadData() {
     try {
-      const data = await getKegiatanCOA();
-      setRiwayatList(data);
+      const [coaData, kegiatanData] = await Promise.all([
+        getCOA(),
+        getKegiatanCOA(),
+      ]);
+      // Ambil semua COA yang statusnya aktif (1)
+      setMasterCOA(coaData.filter((c) => c.status === 1));
+      setRiwayatList(kegiatanData);
     } catch {
-      // Abaikan jika belum ada data
+      // Abaikan jika server belum merespons
     }
   }
 
@@ -74,7 +81,8 @@ function InputCOA() {
         items,
       });
       alert("Data Input Chart of Account berhasil disimpan!");
-      await loadRiwayat();
+      setItems([{ kode_coa: "", qty: 1, harga_satuan: 0, frekuensi: 1 }]);
+      await loadData();
     } catch (err) {
       alert(err.message || "Gagal menyimpan data.");
     } finally {
@@ -86,7 +94,7 @@ function InputCOA() {
     if (!window.confirm("Yakin ingin menghapus data kegiatan ini?")) return;
     try {
       await deleteKegiatanCOA(id);
-      await loadRiwayat();
+      await loadData();
     } catch (err) {
       alert(err.message);
     }
@@ -293,7 +301,7 @@ function InputCOA() {
                     INPUT Chart of Account
                   </h2>
                   <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
-                    Masukkan ID COA manual (misal: Exp001), qty, harga satuan,
+                    Pilih kode akun dari Master COA, lalu isi qty, harga satuan,
                     dan frekuensi.
                   </p>
                 </div>
@@ -312,10 +320,10 @@ function InputCOA() {
                   <thead>
                     <tr>
                       <th style={{ width: "50px" }}>NO</th>
-                      <th>ID COA (MANUAL CODE)</th>
-                      <th style={{ width: "120px" }}>QTY</th>
-                      <th style={{ width: "180px" }}>HARGA SATUAN (RP)</th>
-                      <th style={{ width: "130px" }}>FREKUENSI</th>
+                      <th>ID / KODE COA</th>
+                      <th style={{ width: "110px" }}>QTY</th>
+                      <th style={{ width: "170px" }}>HARGA SATUAN (RP)</th>
+                      <th style={{ width: "120px" }}>FREKUENSI</th>
                       <th style={{ width: "150px" }}>SUBTOTAL</th>
                       <th className="action-column" style={{ width: "90px" }}>
                         AKSI
@@ -337,16 +345,21 @@ function InputCOA() {
                           </td>
 
                           <td>
-                            <input
-                              type="text"
+                            <select
                               value={item.kode_coa}
                               onChange={(e) =>
                                 handleItemChange(idx, "kode_coa", e.target.value)
                               }
-                              placeholder="Misal: Exp001"
                               style={{ ...inputStyle, padding: "8px 10px" }}
                               required
-                            />
+                            >
+                              <option value="">-- Pilih Akun COA --</option>
+                              {masterCOA.map((coa) => (
+                                <option key={coa.id} value={coa.kode_coa}>
+                                  {coa.kode_coa} - {coa.nama_coa}
+                                </option>
+                              ))}
+                            </select>
                           </td>
 
                           <td>
