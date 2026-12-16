@@ -2,7 +2,7 @@ const API_URL = "http://localhost:3001/api";
 
 export async function getCOA() {
   const response = await fetch(`${API_URL}/coa`);
-  if (!response.ok) throw new Error("Gagal mengambil data COA");
+  if (!response.ok) throw new Error("Failed to fetch COA data");
   return response.json();
 }
 
@@ -13,7 +13,7 @@ export async function addCOA(data) {
     body: JSON.stringify(data),
   });
 
-  if (!response.ok) throw new Error("Gagal menambahkan COA");
+  if (!response.ok) throw new Error("Failed to add COA");
   return response.json();
 }
 
@@ -24,7 +24,7 @@ export async function updateCOA(id, data) {
     body: JSON.stringify(data),
   });
 
-  if (!response.ok) throw new Error("Gagal mengedit COA");
+  if (!response.ok) throw new Error("Failed to update COA");
   return response.json();
 }
 
@@ -33,24 +33,24 @@ export async function deleteCOA(id) {
     method: "DELETE",
   });
 
-  if (!response.ok) throw new Error("Gagal menghapus COA");
+  if (!response.ok) throw new Error("Failed to delete COA");
   return response.json();
 }
 
-// Fungsi API untuk Import Excel
+// API function for Excel import
 export async function importCOA(formData) {
   const response = await fetch(`${API_URL}/coa/import`, {
     method: "POST",
-    body: formData, // Tanpa Content-Type header agar browser otomatis handle multipart/form-data
+    body: formData, // Omit Content-Type header so the browser sets multipart/form-data automatically
   });
 
-  if (!response.ok) throw new Error("Gagal mengimpor file Excel");
+  if (!response.ok) throw new Error("Failed to import Excel file");
   return response.json();
 }
 
 export async function getKegiatanCOA() {
   const response = await fetch(`${API_URL}/kegiatan-coa`);
-  if (!response.ok) throw new Error("Gagal mengambil data Input COA");
+  if (!response.ok) throw new Error("Failed to fetch COA Input data");
   return response.json();
 }
 
@@ -63,7 +63,7 @@ export async function addKegiatanCOA(data) {
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.message || "Gagal menyimpan Input COA");
+    throw new Error(err.message || "Failed to save COA Input");
   }
   return response.json();
 }
@@ -73,6 +73,6 @@ export async function deleteKegiatanCOA(id) {
     method: "DELETE",
   });
 
-  if (!response.ok) throw new Error("Gagal menghapus data Input COA");
+  if (!response.ok) throw new Error("Failed to delete COA Input data");
   return response.json();
 }

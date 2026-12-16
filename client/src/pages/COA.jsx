@@ -33,7 +33,7 @@ function COA() {
       setData(result);
       setError("");
     } catch {
-      setError("Tidak dapat terhubung ke server. Pastikan backend berjalan.");
+      setError("Unable to connect to the server. Make sure the backend is running.");
     } finally {
       setLoading(false);
     }
@@ -89,7 +89,7 @@ function COA() {
       !kategoriAkun.trim() ||
       !subKategoriAkun.trim()
     ) {
-      alert("Semua kolom wajib diisi.");
+      alert("All required fields must be filled.");
       return;
     }
 
@@ -112,13 +112,13 @@ function COA() {
       setModalOpen(false);
       await loadData();
     } catch (err) {
-      alert(err.message || "Terjadi kesalahan saat menyimpan COA.");
+      alert(err.message || "An error occurred while saving COA.");
     }
   }
 
   async function handleDelete(item) {
     const confirmed = window.confirm(
-      `Yakin ingin menghapus ${item.kode_coa}?`
+      `Are you sure you want to delete ${item.kode_coa}?`
     );
 
     if (!confirmed) return;
@@ -127,7 +127,7 @@ function COA() {
       await deleteCOA(item.id);
       await loadData();
     } catch {
-      alert("Gagal menghapus COA.");
+      alert("Failed to delete COA.");
     }
   }
 
@@ -137,7 +137,7 @@ function COA() {
     if (!file) return;
 
     if (!file.name.match(/\.(xlsx|xls|csv)$/i)) {
-      alert("Format file tidak didukung. Gunakan Excel atau CSV.");
+      alert("Unsupported file format. Please use Excel or CSV.");
       return;
     }
 
@@ -147,10 +147,10 @@ function COA() {
     try {
       setLoading(true);
       await importCOA(formData);
-      alert("Berhasil mengimpor data Excel!");
+      alert("Excel data imported successfully!");
       await loadData();
     } catch (err) {
-      alert(err.message || "Gagal mengimpor file Excel.");
+      alert(err.message || "Failed to import Excel file.");
     } finally {
       setLoading(false);
       e.target.value = "";
@@ -165,7 +165,7 @@ function COA() {
           <span>TOP_SECRET</span>
         </div>
 
-        <div className="sidebar-label">MENU UTAMA</div>
+        <div className="sidebar-label">MAIN MENU</div>
 
         <div className="sidebar-menu">
           <div className="menu-item">
@@ -219,7 +219,7 @@ function COA() {
           <div className="page-heading">
             <div>
               <h1>Master COA</h1>
-              <p>Kelola data kebutuhan untuk penyelenggaraan acara.</p>
+              <p>Manage requirement data for organizing events.</p>
             </div>
 
             <div style={{ display: "flex", gap: "10px" }}>
@@ -240,7 +240,7 @@ function COA() {
               </button>
 
               <button className="add-button" onClick={openAddModal}>
-                <span>+</span> Tambah COA
+                <span>+</span> Add COA
               </button>
             </div>
           </div>
@@ -256,15 +256,15 @@ function COA() {
           <section className="table-card">
             <div className="table-heading">
               <div>
-                <h2>Daftar COA</h2>
-                <p>Daftar seluruh kebutuhan acara yang terdaftar.</p>
+                <h2>COA List</h2>
+                <p>List of all registered event requirements.</p>
               </div>
 
               <div className="search-box">
                 <span>⌕</span>
                 <input
                   type="text"
-                  placeholder="Cari kode, nama, kategori COA..."
+                  placeholder="Search COA code, name, category..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -277,13 +277,13 @@ function COA() {
               <table>
                 <thead>
                   <tr>
-                    <th>Kode COA</th>
-                    <th>Nama COA</th>
-                    <th>Kategori Akun</th>
-                    <th>Sub Kategori Akun</th>
-                    <th>Deskripsi</th>
+                    <th>COA Code</th>
+                    <th>COA Name</th>
+                    <th>Account Category</th>
+                    <th>Account Sub-Category</th>
+                    <th>Description</th>
                     <th>Status</th>
-                    <th className="action-column">Aksi</th>
+                    <th className="action-column">Actions</th>
                   </tr>
                 </thead>
 
@@ -291,15 +291,15 @@ function COA() {
                   {loading ? (
                     <tr>
                       <td colSpan="7" className="empty-state">
-                        Memuat data...
+                        Loading data...
                       </td>
                     </tr>
                   ) : filteredData.length === 0 ? (
                     <tr>
                       <td colSpan="7" className="empty-state">
                         {search
-                          ? "Data COA tidak ditemukan."
-                          : "Belum ada data COA. Klik Tambah COA untuk mulai mengisi."}
+                          ? "No COA data found."
+                          : "No COA data yet. Click Add COA to get started."}
                       </td>
                     </tr>
                   ) : (
@@ -328,8 +328,8 @@ function COA() {
                             }`}
                           >
                             {item.status === 1
-                              ? "Aktif"
-                              : "Tidak Aktif"}
+                              ? "Active"
+                              : "Inactive"}
                           </span>
                         </td>
 
@@ -345,7 +345,7 @@ function COA() {
                             className="delete-button"
                             onClick={() => handleDelete(item)}
                           >
-                            Hapus
+                            Delete
                           </button>
                         </td>
                       </tr>
@@ -356,7 +356,7 @@ function COA() {
             </div>
 
             <div className="table-footer">
-              Menampilkan {filteredData.length} dari {data.length} data
+              Showing {filteredData.length} of {data.length} entries
             </div>
           </section>
         </section>
@@ -373,8 +373,8 @@ function COA() {
           >
             <div className="modal-header">
               <div>
-                <h2>{editId ? "Edit COA" : "Tambah COA"}</h2>
-                <p>Lengkapi informasi kebutuhan acara.</p>
+                <h2>{editId ? "Edit COA" : "Add COA"}</h2>
+                <p>Complete the event requirement details.</p>
               </div>
 
               <button
@@ -386,46 +386,46 @@ function COA() {
             </div>
 
             <form onSubmit={handleSubmit}>
-              <label>Kode COA</label>
+              <label>COA Code</label>
               <input
                 type="text"
-                placeholder="Masukkan kode COA"
+                placeholder="Enter COA code"
                 value={kode}
                 onChange={(e) => setKode(e.target.value)}
                 required
                 autoFocus
               />
 
-              <label>Nama COA</label>
+              <label>COA Name</label>
               <input
                 type="text"
-                placeholder="Masukkan nama COA"
+                placeholder="Enter COA name"
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
                 required
               />
 
-              <label>Kategori Akun</label>
+              <label>Account Category</label>
               <input
                 type="text"
-                placeholder="Masukkan kategori akun"
+                placeholder="Enter account category"
                 value={kategoriAkun}
                 onChange={(e) => setKategoriAkun(e.target.value)}
                 required
               />
 
-              <label>Sub Kategori Akun</label>
+              <label>Account Sub-Category</label>
               <input
                 type="text"
-                placeholder="Masukkan sub kategori akun"
+                placeholder="Enter account sub-category"
                 value={subKategoriAkun}
                 onChange={(e) => setSubKategoriAkun(e.target.value)}
                 required
               />
 
-              <label>Deskripsi</label>
+              <label>Description</label>
               <textarea
-                placeholder="Masukkan deskripsi COA (opsional)"
+                placeholder="Enter COA description (optional)"
                 value={deskripsi}
                 onChange={(e) => setDeskripsi(e.target.value)}
                 rows="4"
@@ -440,8 +440,8 @@ function COA() {
                       setStatus(Number(e.target.value))
                     }
                   >
-                    <option value={1}>Aktif</option>
-                    <option value={0}>Tidak Aktif</option>
+                    <option value={1}>Active</option>
+                    <option value={0}>Inactive</option>
                   </select>
                 </>
               )}
@@ -452,11 +452,11 @@ function COA() {
                   className="cancel-button"
                   onClick={() => setModalOpen(false)}
                 >
-                  Batal
+                  Cancel
                 </button>
 
                 <button type="submit" className="save-button">
-                  {editId ? "Simpan Perubahan" : "Simpan COA"}
+                  {editId ? "Save Changes" : "Save COA"}
                 </button>
               </div>
             </form>

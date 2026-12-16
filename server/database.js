@@ -13,7 +13,7 @@ const db = new Database(path.join(dataDir, "top_secret.db"));
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 
-// Cek apakah tabel kegiatan_coa_items versi lama masih ada (yang pakai coa_id), jika ya perbarui skemanya
+// Check if legacy kegiatan_coa_items table (using coa_id) exists; if so, rebuild schema
 const itemCols = db
   .prepare("PRAGMA table_info(kegiatan_coa_items)")
   .all()
@@ -60,7 +60,7 @@ db.exec(`
   );
 `);
 
-// Migrasi database lama: menambahkan kolom tanpa menghapus data.
+// Legacy database migration: add columns without deleting existing data
 const columns = db
   .prepare("PRAGMA table_info(master_coa)")
   .all()
@@ -74,6 +74,6 @@ if (!columns.includes("sub_kategori_akun")) {
   db.exec("ALTER TABLE master_coa ADD COLUMN sub_kategori_akun TEXT");
 }
 
-console.log("SQLite berhasil terhubung!");
+console.log("SQLite connected successfully!");
 
 module.exports = db;

@@ -32,7 +32,7 @@ function validateCOA(body) {
     !sub_kategori_akun
   ) {
     return {
-      error: "Semua kolom COA wajib diisi.",
+      error: "All COA fields are required.",
     };
   }
 
@@ -48,7 +48,7 @@ function validateCOA(body) {
   };
 }
 
-// GET: mengambil seluruh data COA
+// GET: Fetch all COA records
 app.get("/api/coa", (req, res) => {
   try {
     const data = db
@@ -59,12 +59,12 @@ app.get("/api/coa", (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({
-      message: "Gagal mengambil data COA",
+      message: "Failed to fetch COA data",
     });
   }
 });
 
-// POST: menambahkan COA
+// POST: Add a new COA record
 app.post("/api/coa", (req, res) => {
   try {
     const validated = validateCOA(req.body);
@@ -86,7 +86,7 @@ app.post("/api/coa", (req, res) => {
 
     if (![0, 1].includes(status)) {
       return res.status(400).json({
-        message: "Status tidak valid.",
+        message: "Invalid status.",
       });
     }
 
@@ -117,24 +117,24 @@ app.post("/api/coa", (req, res) => {
   } catch (error) {
     if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
       return res.status(409).json({
-        message: "Kode COA sudah digunakan. Masukkan kode lain.",
+        message: "COA Code is already in use. Please enter another code.",
       });
     }
 
     console.error(error);
 
     res.status(500).json({
-      message: "Gagal menambahkan COA",
+      message: "Failed to add COA",
     });
   }
 });
 
-// POST: Import COA dari Excel / CSV
+// POST: Import COA from Excel / CSV
 app.post("/api/coa/import", upload.single("file"), (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({
-        message: "Tidak ada file yang diunggah",
+        message: "No file uploaded",
       });
     }
 
@@ -147,7 +147,7 @@ app.post("/api/coa/import", upload.single("file"), (req, res) => {
 
     if (rows.length === 0) {
       return res.status(400).json({
-        message: "File Excel kosong atau format tidak sesuai",
+        message: "Excel file is empty or has an invalid format",
       });
     }
 
@@ -174,29 +174,35 @@ app.post("/api/coa/import", upload.single("file"), (req, res) => {
         });
 
         const kode_coa = cleanText(
-          row["kode coa"] ?? row.kode_coa
+          row["kode coa"] ?? row["coa code"] ?? row.kode_coa
         );
 
         const nama_coa = cleanText(
           row["nama coa"] ??
           row["nama akun"] ??
+          row["coa name"] ??
+          row["account name"] ??
           row.nama_coa ??
           row.nama
         );
 
         const kategori_akun = cleanText(
-          row["kategori akun"] ?? row.kategori_akun
+          row["kategori akun"] ??
+          row["account category"] ??
+          row.kategori_akun
         );
 
         const sub_kategori_akun = cleanText(
           row["sub kategori akun"] ??
           row["subkategori akun"] ??
+          row["account sub category"] ??
+          row["account sub-category"] ??
           row.sub_kategori_akun
         );
 
         const deskripsi = cleanText(
           row["deskripsi"] ??
-          row["keterangan / dasar pemetaan"] ??
+          row["description"] ??
           row.deskripsi
         );
 
@@ -211,13 +217,13 @@ app.post("/api/coa/import", upload.single("file"), (req, res) => {
           !sub_kategori_akun
         ) {
           throw new Error(
-            "Setiap baris wajib memiliki Kode COA, Nama COA, Kategori Akun, dan Sub Kategori Akun."
+            "Each row must contain COA Code, COA Name, Account Category, and Account Sub-Category."
           );
         }
 
         if (![0, 1].includes(status)) {
           throw new Error(
-            `Status COA ${kode_coa} harus 0 atau 1.`
+            `COA status for ${kode_coa} must be 0 or 1.`
           );
         }
 
@@ -239,22 +245,22 @@ app.post("/api/coa/import", upload.single("file"), (req, res) => {
     const count = imported(rows);
 
     res.json({
-      message: `${count} data COA berhasil diimpor.`,
+      message: `${count} COA records imported successfully.`,
     });
   } catch (error) {
     if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
       return res.status(409).json({
-        message: "Import dibatalkan karena ada Kode COA yang sudah digunakan.",
+        message: "Import cancelled because a duplicate COA Code was found.",
       });
     }
 
     res.status(400).json({
-      message: error.message || "Gagal memproses file Excel",
+      message: error.message || "Failed to process Excel file",
     });
   }
 });
 
-// PUT: mengedit COA
+// PUT: Update COA
 app.put("/api/coa/:id", (req, res) => {
   try {
     const validated = validateCOA(req.body);
@@ -276,7 +282,7 @@ app.put("/api/coa/:id", (req, res) => {
 
     if (![0, 1].includes(status)) {
       return res.status(400).json({
-        message: "Status tidak valid.",
+        message: "Invalid status.",
       });
     }
 
@@ -304,7 +310,7 @@ app.put("/api/coa/:id", (req, res) => {
 
     if (result.changes === 0) {
       return res.status(404).json({
-        message: "COA tidak ditemukan",
+        message: "COA not found",
       });
     }
 
@@ -316,19 +322,19 @@ app.put("/api/coa/:id", (req, res) => {
   } catch (error) {
     if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
       return res.status(409).json({
-        message: "Kode COA sudah digunakan. Masukkan kode lain.",
+        message: "COA Code is already in use. Please enter another code.",
       });
     }
 
     console.error(error);
 
     res.status(500).json({
-      message: "Gagal mengedit COA",
+      message: "Failed to update COA",
     });
   }
 });
 
-// DELETE: menghapus COA
+// DELETE: Delete COA
 app.delete("/api/coa/:id", (req, res) => {
   try {
     const result = db
@@ -337,21 +343,21 @@ app.delete("/api/coa/:id", (req, res) => {
 
     if (result.changes === 0) {
       return res.status(404).json({
-        message: "COA tidak ditemukan",
+        message: "COA not found",
       });
     }
 
     res.json({
-      message: "COA berhasil dihapus",
+      message: "COA deleted successfully",
     });
   } catch (error) {
     res.status(500).json({
-      message: "Gagal menghapus COA",
+      message: "Failed to delete COA",
     });
   }
 });
 
-// GET: Mengambil semua data Kegiatan beserta rincian COA-nya
+// GET: Fetch all Activity data along with its COA items
 app.get("/api/kegiatan-coa", (req, res) => {
   try {
     const kegiatanList = db
@@ -372,11 +378,11 @@ app.get("/api/kegiatan-coa", (req, res) => {
     res.json(result);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Gagal mengambil data Input COA" });
+    res.status(500).json({ message: "Failed to fetch COA Input data" });
   }
 });
 
-// POST: Menyimpan Kegiatan baru beserta daftar item COA
+// POST: Save a new Activity along with its list of COA items
 app.post("/api/kegiatan-coa", (req, res) => {
   try {
     const bidang = cleanText(req.body.bidang);
@@ -387,13 +393,13 @@ app.post("/api/kegiatan-coa", (req, res) => {
 
     if (!bidang || !nama_kegiatan || !rutin_non_rutin || !tipe_transaksi) {
       return res.status(400).json({
-        message: "Semua kolom Informasi Kegiatan wajib diisi.",
+        message: "All Activity Information fields are required.",
       });
     }
 
     if (items.length === 0) {
       return res.status(400).json({
-        message: "Minimal harus ada 1 baris COA.",
+        message: "At least 1 COA row is required.",
       });
     }
 
@@ -401,7 +407,7 @@ app.post("/api/kegiatan-coa", (req, res) => {
     const parsedItems = items.map((item) => {
       const kode_coa = cleanText(item.kode_coa);
       if (!kode_coa) {
-        throw new Error("Semua baris wajib diisi ID COA (Manual Code).");
+        throw new Error("All rows must include a COA ID (Manual Code).");
       }
       const qty = Number(item.qty) || 0;
       const harga_satuan = Number(item.harga_satuan) || 0;
@@ -451,16 +457,16 @@ app.post("/api/kegiatan-coa", (req, res) => {
     });
 
     const newId = saveTransaction();
-    res.status(201).json({ id: newId, message: "Data berhasil disimpan!" });
+    res.status(201).json({ id: newId, message: "Data saved successfully!" });
   } catch (error) {
     console.error(error);
     res.status(400).json({
-      message: error.message || "Gagal menyimpan data Input COA",
+      message: error.message || "Failed to save COA Input data",
     });
   }
 });
 
-// DELETE: Menghapus data Kegiatan COA
+// DELETE: Delete Activity COA record
 app.delete("/api/kegiatan-coa/:id", (req, res) => {
   try {
     const result = db
@@ -468,18 +474,18 @@ app.delete("/api/kegiatan-coa/:id", (req, res) => {
       .run(Number(req.params.id));
 
     if (result.changes === 0) {
-      return res.status(404).json({ message: "Data tidak ditemukan" });
+      return res.status(404).json({ message: "Data not found" });
     }
 
-    res.json({ message: "Data berhasil dihapus" });
+    res.json({ message: "Data deleted successfully" });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Gagal menghapus data" });
+    res.status(500).json({ message: "Failed to delete data" });
   }
 });
 
 const PORT = 3001;
 
 app.listen(PORT, () => {
-  console.log(`Server berjalan di http://localhost:${PORT}`);
+  console.log(`Server running at http://localhost:${PORT}`);
 });
