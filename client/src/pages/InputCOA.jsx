@@ -11,8 +11,8 @@ function InputCOA() {
   const [masterCOA, setMasterCOA] = useState([]);
   const [bidang, setBidang] = useState("Diakonia");
   const [namaKegiatan, setNamaKegiatan] = useState("Ibadah usia indah");
-  const [rutinNonRutin, setRutinNonRutin] = useState("Rutin");
-  const [tipeTransaksi, setTipeTransaksi] = useState("Pengeluaran");
+  const [rutinNonRutin, setRutinNonRutin] = useState("Routine");
+  const [tipeTransaksi, setTipeTransaksi] = useState("Expenditure");
 
   const [items, setItems] = useState([
     { kode_coa: "", qty: 1, harga_satuan: 0, frekuensi: 1 },
@@ -31,11 +31,11 @@ function InputCOA() {
         getCOA(),
         getKegiatanCOA(),
       ]);
-      // Ambil semua COA yang statusnya aktif (1)
+      // Load only active COA records (status === 1)
       setMasterCOA(coaData.filter((c) => c.status === 1));
       setRiwayatList(kegiatanData);
     } catch {
-      // Abaikan jika server belum merespons
+      // Ignore if the server is not responding yet
     }
   }
 
@@ -57,8 +57,8 @@ function InputCOA() {
     setItems(updated);
   }
 
-  function formatRupiah(angka) {
-    return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+  function formatRupiah(amount) {
+    return "Rp " + Number(amount || 0).toLocaleString("id-ID");
   }
 
   const totalKeseluruhan = items.reduce((sum, item) => {
@@ -80,18 +80,19 @@ function InputCOA() {
         tipe_transaksi: tipeTransaksi,
         items,
       });
-      alert("Data Input Chart of Account berhasil disimpan!");
+      alert("Chart of Account input data saved successfully!");
       setItems([{ kode_coa: "", qty: 1, harga_satuan: 0, frekuensi: 1 }]);
       await loadData();
     } catch (err) {
-      alert(err.message || "Gagal menyimpan data.");
+      alert(err.message || "Failed to save data.");
     } finally {
       setLoading(false);
     }
   }
 
   async function handleDelete(id) {
-    if (!window.confirm("Yakin ingin menghapus data kegiatan ini?")) return;
+    if (!window.confirm("Are you sure you want to delete this activity data?"))
+      return;
     try {
       await deleteKegiatanCOA(id);
       await loadData();
@@ -127,7 +128,7 @@ function InputCOA() {
           <span>TOP_SECRET</span>
         </div>
 
-        <div className="sidebar-label">MENU UTAMA</div>
+        <div className="sidebar-label">MAIN MENU</div>
 
         <div className="sidebar-menu">
           <div className="menu-item">
@@ -178,13 +179,14 @@ function InputCOA() {
             <div>
               <h1>Input Chart of Account</h1>
               <p>
-                Provide the activity information and the account details required for expenditures or receipts.
+                Provide the activity information and the account details
+                required for expenditures or receipts.
               </p>
             </div>
           </div>
 
           <form onSubmit={handleSave}>
-            {/* Card 1: Informasi Kegiatan */}
+            {/* Card 1: Activity Information */}
             <section className="table-card" style={{ marginBottom: "24px" }}>
               <div
                 style={{
@@ -199,7 +201,8 @@ function InputCOA() {
                     Activity Information
                   </h2>
                   <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
-                    Select the field classification, type of activity, and transaction type
+                    Select the field classification, activity type, and
+                    transaction type.
                   </p>
                 </div>
 
@@ -226,13 +229,13 @@ function InputCOA() {
               >
                 <div>
                   <label style={labelStyle}>
-                    field <span style={{ color: "#ef4444" }}>*</span>
+                    Field <span style={{ color: "#ef4444" }}>*</span>
                   </label>
                   <input
                     type="text"
                     value={bidang}
                     onChange={(e) => setBidang(e.target.value)}
-                    placeholder="Contoh: Diakonia"
+                    placeholder="e.g., Diakonia"
                     style={inputStyle}
                     required
                   />
@@ -240,13 +243,13 @@ function InputCOA() {
 
                 <div>
                   <label style={labelStyle}>
-                    name of the activity <span style={{ color: "#ef4444" }}>*</span>
+                    Activity Name <span style={{ color: "#ef4444" }}>*</span>
                   </label>
                   <input
                     type="text"
                     value={namaKegiatan}
                     onChange={(e) => setNamaKegiatan(e.target.value)}
-                    placeholder="Contoh: Ibadah usia indah"
+                    placeholder="e.g., Ibadah usia indah"
                     style={inputStyle}
                     required
                   />
@@ -254,7 +257,8 @@ function InputCOA() {
 
                 <div>
                   <label style={labelStyle}>
-                    Routine / non-routine <span style={{ color: "#ef4444" }}>*</span>
+                    Routine / Non-Routine{" "}
+                    <span style={{ color: "#ef4444" }}>*</span>
                   </label>
                   <select
                     value={rutinNonRutin}
@@ -262,14 +266,14 @@ function InputCOA() {
                     style={inputStyle}
                     required
                   >
-                    <option value="Rutin">Routine</option>
-                    <option value="Non Rutin">non-routine</option>
+                    <option value="Routine">Routine</option>
+                    <option value="Non-Routine">Non-Routine</option>
                   </select>
                 </div>
 
                 <div>
                   <label style={labelStyle}>
-                    Expenditure or receipt{" "}
+                    Expenditure or Receipt{" "}
                     <span style={{ color: "#ef4444" }}>*</span>
                   </label>
                   <select
@@ -278,8 +282,8 @@ function InputCOA() {
                     style={inputStyle}
                     required
                   >
-                    <option value="Pengeluaran">Expenditure</option>
-                    <option value="Penerimaan">receipt</option>
+                    <option value="Expenditure">Expenditure</option>
+                    <option value="Receipt">Receipt</option>
                   </select>
                 </div>
               </div>
@@ -297,11 +301,11 @@ function InputCOA() {
               >
                 <div>
                   <h2 style={{ margin: "0 0 4px 0", fontSize: "16px" }}>
-                    INPUT Chart of Account
+                    Input Chart of Account
                   </h2>
                   <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
-                    Select an account code from the Master COA, then enter the quantity, unit price,
-                    and frequency.
+                    Select an account code from Master COA, then enter the
+                    quantity, unit price, and frequency.
                   </p>
                 </div>
 
@@ -436,7 +440,7 @@ function InputCOA() {
                 </table>
               </div>
 
-              {/* Total Keseluruhan & Tombol Save */}
+              {/* Total & Save Button */}
               <div
                 style={{
                   display: "flex",
@@ -464,7 +468,7 @@ function InputCOA() {
                       letterSpacing: "0.05em",
                     }}
                   >
-                    TOTAL
+                    GRAND TOTAL
                   </span>
                   <span
                     style={{
@@ -489,12 +493,12 @@ function InputCOA() {
             </section>
           </form>
 
-          {/* Riwayat Data Tersimpan */}
+          {/* Saved Activity Data */}
           {riwayatList.length > 0 && (
             <section className="table-card">
               <div className="table-heading">
                 <div>
-                  <h2>Activity Data Saved</h2>
+                  <h2>Saved Activity Data</h2>
                   <p>List of COA details for activities that have been saved.</p>
                 </div>
               </div>
@@ -547,7 +551,7 @@ function InputCOA() {
                         className="delete-button"
                         onClick={() => handleDelete(keg.id)}
                       >
-                        Hapus
+                        Delete
                       </button>
                     </div>
                   </div>
@@ -559,8 +563,8 @@ function InputCOA() {
                           <th>NO</th>
                           <th>ID COA</th>
                           <th>QTY</th>
-                          <th>HARGA SATUAN</th>
-                          <th>FREKUENSI</th>
+                          <th>UNIT PRICE</th>
+                          <th>FREQUENCY</th>
                           <th>SUBTOTAL</th>
                         </tr>
                       </thead>
