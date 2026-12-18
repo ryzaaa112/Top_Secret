@@ -178,8 +178,7 @@ function InputCOA() {
             <div>
               <h1>Input Chart of Account</h1>
               <p>
-                Lengkapi informasi kegiatan dan rincian akun kebutuhan
-                pengeluaran atau penerimaan.
+                Provide the activity information and the account details required for expenditures or receipts.
               </p>
             </div>
           </div>
@@ -197,10 +196,10 @@ function InputCOA() {
               >
                 <div>
                   <h2 style={{ margin: "0 0 4px 0", fontSize: "16px" }}>
-                    Informasi Kegiatan
+                    Activity Information
                   </h2>
                   <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
-                    Pilih klasifikasi bidang, jenis kegiatan, dan tipe transaksi
+                    Select the field classification, type of activity, and transaction type
                   </p>
                 </div>
 
@@ -214,7 +213,7 @@ function InputCOA() {
                     fontWeight: "600",
                   }}
                 >
-                  Data Utama
+                  Key Data
                 </span>
               </div>
 
@@ -227,7 +226,7 @@ function InputCOA() {
               >
                 <div>
                   <label style={labelStyle}>
-                    Bidang <span style={{ color: "#ef4444" }}>*</span>
+                    field <span style={{ color: "#ef4444" }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -241,7 +240,7 @@ function InputCOA() {
 
                 <div>
                   <label style={labelStyle}>
-                    Nama Kegiatan <span style={{ color: "#ef4444" }}>*</span>
+                    name of the activity <span style={{ color: "#ef4444" }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -255,7 +254,7 @@ function InputCOA() {
 
                 <div>
                   <label style={labelStyle}>
-                    Rutin / non rutin <span style={{ color: "#ef4444" }}>*</span>
+                    Routine / non-routine <span style={{ color: "#ef4444" }}>*</span>
                   </label>
                   <select
                     value={rutinNonRutin}
@@ -263,14 +262,14 @@ function InputCOA() {
                     style={inputStyle}
                     required
                   >
-                    <option value="Rutin">Rutin</option>
-                    <option value="Non Rutin">Non Rutin</option>
+                    <option value="Rutin">Routine</option>
+                    <option value="Non Rutin">non-routine</option>
                   </select>
                 </div>
 
                 <div>
                   <label style={labelStyle}>
-                    Pengeluaran atau penerimaan{" "}
+                    Expenditure or receipt{" "}
                     <span style={{ color: "#ef4444" }}>*</span>
                   </label>
                   <select
@@ -279,8 +278,8 @@ function InputCOA() {
                     style={inputStyle}
                     required
                   >
-                    <option value="Pengeluaran">Pengeluaran</option>
-                    <option value="Penerimaan">Penerimaan</option>
+                    <option value="Pengeluaran">Expenditure</option>
+                    <option value="Penerimaan">receipt</option>
                   </select>
                 </div>
               </div>
@@ -301,8 +300,8 @@ function InputCOA() {
                     INPUT Chart of Account
                   </h2>
                   <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
-                    Pilih kode akun dari Master COA, lalu isi qty, harga satuan,
-                    dan frekuensi.
+                    Select an account code from the Master COA, then enter the quantity, unit price,
+                    and frequency.
                   </p>
                 </div>
 
@@ -311,7 +310,7 @@ function InputCOA() {
                   className="add-button"
                   onClick={handleAddRow}
                 >
-                  <span>+</span> Tambah Baris
+                  <span>+</span> Add Row
                 </button>
               </div>
 
@@ -320,13 +319,13 @@ function InputCOA() {
                   <thead>
                     <tr>
                       <th style={{ width: "50px" }}>NO</th>
-                      <th>ID / KODE COA</th>
+                      <th>ID / COA CODE</th>
                       <th style={{ width: "110px" }}>QTY</th>
-                      <th style={{ width: "170px" }}>HARGA SATUAN (RP)</th>
-                      <th style={{ width: "120px" }}>FREKUENSI</th>
+                      <th style={{ width: "170px" }}>UNIT PRICE (RP)</th>
+                      <th style={{ width: "120px" }}>FREQUENCY</th>
                       <th style={{ width: "150px" }}>SUBTOTAL</th>
                       <th className="action-column" style={{ width: "90px" }}>
-                        AKSI
+                        ACTION
                       </th>
                     </tr>
                   </thead>
@@ -353,7 +352,7 @@ function InputCOA() {
                               style={{ ...inputStyle, padding: "8px 10px" }}
                               required
                             >
-                              <option value="">-- Pilih Akun COA --</option>
+                              <option value="">-- Select COA Account --</option>
                               {masterCOA.map((coa) => (
                                 <option key={coa.id} value={coa.kode_coa}>
                                   {coa.kode_coa} - {coa.nama_coa}
@@ -427,7 +426,7 @@ function InputCOA() {
                                     : "pointer",
                               }}
                             >
-                              Hapus
+                              Delete
                             </button>
                           </td>
                         </tr>
@@ -465,7 +464,7 @@ function InputCOA() {
                       letterSpacing: "0.05em",
                     }}
                   >
-                    TOTAL KESELURUHAN
+                    TOTAL
                   </span>
                   <span
                     style={{
@@ -495,8 +494,8 @@ function InputCOA() {
             <section className="table-card">
               <div className="table-heading">
                 <div>
-                  <h2>Data Kegiatan Tersimpan</h2>
-                  <p>Daftar rincian COA kegiatan yang telah disimpan.</p>
+                  <h2>Activity Data Saved</h2>
+                  <p>List of COA details for activities that have been saved.</p>
                 </div>
               </div>
 
